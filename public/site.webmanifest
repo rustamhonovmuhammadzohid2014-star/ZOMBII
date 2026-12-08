@@ -1,0 +1,17 @@
+{
+  "name": "BLOCKVERSE",
+  "short_name": "BLOCKVERSE",
+  "description": "Fight zombie waves across dark arenas, unlock secret zones, hatch 28 collectible 3D pets, and conquer 50 campaign levels in BLOCKVERSE.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/assets/aistudio/______Blockverse__________________28ceafcf.png",
+      "sizes": "1269x1240",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

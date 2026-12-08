@@ -1,0 +1,6 @@
+{
+  "name": "BLOCKVERSE",
+  "description": "Explore colorful floating islands, hatch 18+ collectible 3D pets, complete quests, and build your fortune in BLOCKVERSE, a free 3D simulator adventure game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

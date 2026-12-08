@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>BLOCKVERSE - Free 3D Simulator Adventure Game</title>
+    <meta
+      name="description"
+      content="Fight zombie waves, unlock secret rooftops, hatch 28 collectible 3D pets, and conquer 50 action levels in BLOCKVERSE, a free 3D survival adventure game."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <link
+      rel="shortcut icon"
+      type="image/png"
+      href="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <link
+      rel="image_src"
+      href="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta
+      name="thumbnail"
+      content="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <meta
+      itemprop="image"
+      content="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BLOCKVERSE" />
+    <meta property="og:title" content="BLOCKVERSE - Free 3D Simulator Adventure Game" />
+    <meta
+      property="og:description"
+      content="Fight zombie waves, unlock secret rooftops, hatch 28 collectible 3D pets, and conquer 50 action levels in BLOCKVERSE."
+    />
+    <meta
+      property="og:image"
+      content="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1269" />
+    <meta property="og:image:height" content="1240" />
+    <meta
+      property="og:image:alt"
+      content="BLOCKVERSE - 3D Zombie Survival Adventure Game Cover"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BLOCKVERSE - Free 3D Simulator Adventure Game" />
+    <meta
+      name="twitter:description"
+      content="Fight zombie waves, unlock secret rooftops, hatch 28 collectible 3D pets, and conquer 50 action levels in BLOCKVERSE."
+    />
+    <meta
+      name="twitter:image"
+      content="/assets/aistudio/______Blockverse__________________28ceafcf.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="BLOCKVERSE - 3D Zombie Survival Adventure Game Cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script id="bv-ld-json" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "BLOCKVERSE",
+        "description": "Free 3D browser survival adventure game featuring zombie waves, floating islands, 28 collectible 3D pets across 6 rarities, character customization, quests, and progression.",
+        "genre": ["Action", "Survival", "Adventure", "3D Simulator"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Web Browser",
+        "playMode": "SinglePlayer",
+        "image": "/assets/aistudio/______Blockverse__________________28ceafcf.png",
+        "thumbnailUrl": "/assets/aistudio/______Blockverse__________________28ceafcf.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var origin = window.location.origin;
+          var pageUrl = origin + window.location.pathname;
+          var imgPath = '/assets/aistudio/______Blockverse__________________28ceafcf.png';
+          var absImg = origin + imgPath;
+          var ensureMeta = function (attr, key, val) {
+            var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+            if (!el) {
+              el = document.createElement('meta');
+              el.setAttribute(attr, key);
+              document.head.appendChild(el);
+            }
+            el.setAttribute('content', val);
+          };
+          var canonical = document.head.querySelector('link[rel="canonical"]');
+          if (!canonical) {
+            canonical = document.createElement('link');
+            canonical.setAttribute('rel', 'canonical');
+            document.head.appendChild(canonical);
+          }
+          canonical.setAttribute('href', pageUrl);
+          ensureMeta('property', 'og:url', pageUrl);
+          ensureMeta('property', 'og:image', absImg);
+          ensureMeta('property', 'og:image:secure_url', absImg);
+          ensureMeta('name', 'twitter:image', absImg);
+          ensureMeta('name', 'thumbnail', absImg);
+          ensureMeta('itemprop', 'image', absImg);
+          var ld = document.getElementById('bv-ld-json');
+          if (ld && ld.textContent) {
+            var parsed = JSON.parse(ld.textContent);
+            parsed.url = pageUrl;
+            parsed.image = absImg;
+            parsed.thumbnailUrl = absImg;
+            ld.textContent = JSON.stringify(parsed);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-state="title">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

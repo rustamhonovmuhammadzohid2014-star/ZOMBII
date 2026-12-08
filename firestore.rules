@@ -1,0 +1,395 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'displayNameLower',
+          'level',
+          'isCreatorVip',
+          'skinId',
+          'badgeId',
+          'online',
+          'lastSeenMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'displayNameLower',
+          'level',
+          'isCreatorVip',
+          'skinId',
+          'badgeId',
+          'online',
+          'lastSeenMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24
+        && data.displayNameLower is string && data.displayNameLower.size() >= 2 && data.displayNameLower.size() <= 24
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.isCreatorVip is bool
+        && data.skinId is string && data.skinId.size() >= 1 && data.skinId.size() <= 64
+        && data.badgeId is string && data.badgeId.size() >= 1 && data.badgeId.size() <= 32
+        && data.online is bool
+        && data.lastSeenMs is int && data.lastSeenMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateUserInfo(data) {
+      return data.keys().hasAll(['uid', 'language', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'language', 'updatedAt'])
+        && isValidId(data.uid)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 8
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFriendship(data) {
+      return data.keys().hasAll([
+          'pairId',
+          'users',
+          'requesterId',
+          'recipientId',
+          'senderName',
+          'recipientName',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pairId',
+          'users',
+          'requesterId',
+          'recipientId',
+          'senderName',
+          'recipientName',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.pairId)
+        && data.users is list && data.users.size() == 2
+        && isValidId(data.users[0]) && isValidId(data.users[1])
+        && data.users[0] != data.users[1]
+        && isValidId(data.requesterId)
+        && isValidId(data.recipientId)
+        && data.requesterId != data.recipientId
+        && (data.requesterId in data.users)
+        && (data.recipientId in data.users)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 24
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 24
+        && (data.status == 'pending' || data.status == 'accepted')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOwnerGift(data) {
+      return data.keys().hasAll([
+          'fromUid',
+          'fromName',
+          'fromIsVip',
+          'toUid',
+          'toName',
+          'kind',
+          'itemId',
+          'itemLabel',
+          'amount',
+          'message',
+          'claimed',
+          'claimedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fromUid',
+          'fromName',
+          'fromIsVip',
+          'toUid',
+          'toName',
+          'kind',
+          'itemId',
+          'itemLabel',
+          'amount',
+          'message',
+          'claimed',
+          'claimedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.fromUid)
+        && isValidId(data.toUid)
+        && data.fromUid != data.toUid
+        && data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 24
+        && data.toName is string && data.toName.size() >= 1 && data.toName.size() <= 24
+        && data.fromIsVip is bool
+        && (data.kind == 'coins' || data.kind == 'gems' || data.kind == 'weapon' || data.kind == 'skin' || data.kind == 'gear' || data.kind == 'shield' || data.kind == 'pet')
+        && data.itemId is string && data.itemId.size() <= 64
+        && data.itemLabel is string && data.itemLabel.size() >= 1 && data.itemLabel.size() <= 80
+        && data.amount is int && data.amount >= 1 && data.amount <= 100000000
+        && data.message is string && data.message.size() <= 140
+        && data.claimed is bool
+        && data.claimedAtMs is int && data.claimedAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameInvite(data) {
+      return data.keys().hasAll([
+          'roomId',
+          'mode',
+          'fromUid',
+          'fromName',
+          'fromIsVip',
+          'toUid',
+          'toName',
+          'status',
+          'levelNumber',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId',
+          'mode',
+          'fromUid',
+          'fromName',
+          'fromIsVip',
+          'toUid',
+          'toName',
+          'status',
+          'levelNumber',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.roomId)
+        && data.roomId.size() >= 4
+        && (data.mode == 'duel' || data.mode == 'coop')
+        && isValidId(data.fromUid)
+        && isValidId(data.toUid)
+        && data.fromUid != data.toUid
+        && data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 24
+        && data.fromIsVip is bool
+        && data.toName is string && data.toName.size() >= 1 && data.toName.size() <= 24
+        && (data.status == 'pending' || data.status == 'accepted' || data.status == 'declined' || data.status == 'cancelled' || data.status == 'finished')
+        && data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public Player Profiles (No PII; friend discovery & online presence)
+    match /playerProfiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid);
+      allow list: if isSignedIn() && resource.data.level >= 1;
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidPlayerProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidPlayerProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'displayNameLower',
+          'level',
+          'isCreatorVip',
+          'skinId',
+          'badgeId',
+          'online',
+          'lastSeenMs',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Split Collection: Private PII strictly isolated to owner
+    match /users/{uid}/private/{docId} {
+      allow get: if isSignedIn() && isValidId(uid) && docId == 'info' && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && docId == 'info'
+        && request.auth.uid == uid
+        && isValidPrivateUserInfo(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && docId == 'info'
+        && request.auth.uid == uid
+        && isValidPrivateUserInfo(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'language', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Friend Requests & Accepted Friendships
+    match /friendships/{pairId} {
+      allow get: if isSignedIn() && isValidId(pairId) && (request.auth.uid in existing().users);
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.users);
+      allow create: if isVerifiedUser()
+        && isValidId(pairId)
+        && isValidFriendship(incoming())
+        && incoming().pairId == pairId
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/playerProfiles/$(incoming().recipientId));
+      allow update: if isVerifiedUser()
+        && isValidId(pairId)
+        && isValidFriendship(incoming())
+        && existing().status == 'pending'
+        && incoming().status == 'accepted'
+        && request.auth.uid == existing().recipientId
+        && incoming().pairId == existing().pairId
+        && incoming().users == existing().users
+        && incoming().requesterId == existing().requesterId
+        && incoming().recipientId == existing().recipientId
+        && incoming().senderName == existing().senderName
+        && incoming().recipientName == existing().recipientName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(pairId)
+        && (request.auth.uid in existing().users);
+    }
+
+    // Owner Gifts (Send to friend -> Friend clicks Claim)
+    match /ownerGifts/{giftId} {
+      allow get: if isSignedIn()
+        && isValidId(giftId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(giftId)
+        && isValidOwnerGift(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().claimed == false
+        && incoming().claimedAtMs == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/playerProfiles/$(incoming().toUid));
+      allow update: if isVerifiedUser()
+        && isValidId(giftId)
+        && isValidOwnerGift(incoming())
+        && existing().claimed == false
+        && incoming().claimed == true
+        && incoming().claimedAtMs > 0
+        && request.auth.uid == existing().toUid
+        && incoming().fromUid == existing().fromUid
+        && incoming().fromName == existing().fromName
+        && incoming().fromIsVip == existing().fromIsVip
+        && incoming().toUid == existing().toUid
+        && incoming().toName == existing().toName
+        && incoming().kind == existing().kind
+        && incoming().itemId == existing().itemId
+        && incoming().itemLabel == existing().itemLabel
+        && incoming().amount == existing().amount
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['claimed', 'claimedAtMs', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Real-Time Friend Match Invites (1v1 Duel & Co-op vs Zombies)
+    match /gameInvites/{inviteId} {
+      allow get: if isSignedIn()
+        && isValidId(inviteId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidGameInvite(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/playerProfiles/$(incoming().toUid))
+        && get(/databases/$(database)/documents/friendships/$(
+          incoming().fromUid < incoming().toUid
+            ? incoming().fromUid + '_' + incoming().toUid
+            : incoming().toUid + '_' + incoming().fromUid
+        )).data.status == 'accepted';
+      allow update: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidGameInvite(incoming())
+        && existing().status != 'declined'
+        && existing().status != 'cancelled'
+        && existing().status != 'finished'
+        && incoming().roomId == existing().roomId
+        && incoming().mode == existing().mode
+        && incoming().fromUid == existing().fromUid
+        && incoming().fromName == existing().fromName
+        && incoming().fromIsVip == existing().fromIsVip
+        && incoming().toUid == existing().toUid
+        && incoming().toName == existing().toName
+        && incoming().levelNumber == existing().levelNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().status == 'pending'
+            && request.auth.uid == existing().toUid
+            && (incoming().status == 'accepted' || incoming().status == 'declined')
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            existing().status == 'pending'
+            && request.auth.uid == existing().fromUid
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            existing().status == 'accepted'
+            && (request.auth.uid == existing().fromUid || request.auth.uid == existing().toUid)
+            && incoming().status == 'finished'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+  }
+}
